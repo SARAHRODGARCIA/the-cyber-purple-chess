@@ -7,7 +7,6 @@
   <style>
     :root {
       --bg: #f3f1fa;
-      --bg-lavender: #ebe6f8;
       --glass: rgba(255, 255, 255, 0.72);
       --glass-strong: rgba(255, 255, 255, 0.88);
       --border: rgba(255, 255, 255, 0.9);
@@ -45,22 +44,22 @@
       overflow-x: hidden;
     }
 
-    /* Subtle perspective grid connecting back to the Splash Page */
+    /* Grade infinita fiel à Splash Page (adaptada para Light Mode) */
     body::before {
       content: '';
       position: fixed;
-      inset: auto -30% -18% -30%;
-      height: 45vh;
+      inset: auto -20% -6% -20%;
+      height: 36vh;
       background-image:
-        linear-gradient(rgba(124, 58, 237, 0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(124, 58, 237, 0.09) 1px, transparent 1px);
-      background-size: 56px 56px;
-      transform: perspective(500px) rotateX(65deg);
-      transform-origin: center top;
+        linear-gradient(rgba(92, 83, 115, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 83, 115, 0.22) 1px, transparent 1px);
+      background-size: 68px 46px;
+      transform: perspective(420px) rotateX(68deg);
+      transform-origin: center bottom;
       pointer-events: none;
       z-index: 0;
-      mask-image: linear-gradient(to top, rgba(0,0,0,0.6), transparent 90%);
-      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.6), transparent 90%);
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 15%, rgba(0, 0, 0, 0) 95%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 15%, rgba(0, 0, 0, 0) 95%);
     }
 
     .container {
@@ -86,8 +85,9 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-weight: 800;
+      font-weight: 400; /* Sem negrito */
       font-size: 1.05rem;
+      letter-spacing: 0.02em;
       color: var(--text-main);
       text-decoration: none;
     }
@@ -261,18 +261,15 @@
     }
 
     .holo-vault {
-      background:
-        linear-gradient(125deg, #c4b5fd 0%, #bae6fd 32%, #f5d0fe 62%, #ddd6fe 100%);
+      background: linear-gradient(125deg, #c4b5fd 0%, #bae6fd 32%, #f5d0fe 62%, #ddd6fe 100%);
     }
 
     .holo-alice {
-      background:
-        linear-gradient(125deg, #a5f3fc 0%, #ddd6fe 42%, #fbcfe8 78%, #e0e7ff 100%);
+      background: linear-gradient(125deg, #a5f3fc 0%, #ddd6fe 42%, #fbcfe8 78%, #e0e7ff 100%);
     }
 
     .holo-unknown {
-      background:
-        linear-gradient(125deg, #e2e8f0 0%, #ddd6fe 45%, #fecdd3 82%, #e0f2fe 100%);
+      background: linear-gradient(125deg, #e2e8f0 0%, #ddd6fe 45%, #fecdd3 82%, #e0f2fe 100%);
     }
 
     .card-top {
@@ -353,9 +350,7 @@
       font-size: 1.35rem;
     }
 
-    .circles {
-      display: flex;
-    }
+    .circles { display: flex; }
     .circles span {
       width: 22px;
       height: 22px;
@@ -387,7 +382,7 @@
       align-items: center;
     }
 
-    /* Chart mock (pure CSS bars) */
+    /* Chart */
     .chart-box {
       display: flex;
       align-items: flex-end;
@@ -499,7 +494,6 @@
     .pill-btn:hover { transform: translateY(-1px); opacity: 0.92; }
     .pill-btn-red { background: var(--red); color: #fff; }
     .pill-btn-blue { background: var(--blue); color: #fff; }
-    .pill-btn-purple { background: var(--purple); color: #fff; }
     .pill-btn-light { background: #fff; color: var(--text-main); border: 1px solid var(--border-soft); }
 
     .promo-card {
@@ -524,6 +518,8 @@
       border: 1px solid rgba(124, 58, 237, 0.25);
       margin-bottom: 18px;
     }
+
+    .hidden { display: none !important; }
 
     footer {
       text-align: center;
@@ -685,7 +681,6 @@
       <div class="glass-card">
         <div class="section-title"><span>Security &amp; Controls</span></div>
 
-        <!-- Endpoint Actions -->
         <div class="action-item">
           <div class="action-row">
             <div>
@@ -716,14 +711,12 @@
           </div>
         </div>
 
-        <!-- WAF Rules -->
         <div class="section-title" style="margin-top:16px;"><span>WAF Firewall Rules</span></div>
         <div id="waf-list"></div>
 
-        <!-- Promo / Arena CTA -->
         <div class="promo-card">
           <h3>Enter the Chess Arena</h3>
-          <p id="promo-text">Switch between autonomous Red Team pentests and Blue Team SOC defense in real time.</p>
+          <p>Switch between autonomous Red Team pentests and Blue Team SOC defense in real time.</p>
           <a href="index.html" class="pill-btn pill-btn-light" style="text-decoration:none;">Switch Side</a>
           <button class="pill-btn pill-btn-blue blue-only hidden" style="margin-left:6px;" onclick="autoRedAttack()">Next Turn (AI Attack)</button>
         </div>
