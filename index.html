@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Cyber Purple Chess</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0a1d;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Container que mantém a proporção exata 16:9 da sua imagem */
+    .splash-stage {
+      position: relative;
+      width: 100vw;
+      max-width: 1920px;
+      aspect-ratio: 16 / 9;
+      max-height: 100vh;
+      background: url('assets/splash.jpg') center center / contain no-repeat;
+    }
+
+    /* Hotspots clicáveis posicionados sobre os botões da imagem */
+    .hotspot {
+      position: absolute;
+      display: block;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      border: 2px solid transparent;
+      text-decoration: none;
+    }
+
+    /* Botão Red Team - Pentest (esquerda) */
+    .hotspot-red {
+      left: 13.6%;
+      top: 52.2%;
+      width: 22.8%;
+      height: 10.6%;
+    }
+
+    .hotspot-red:hover {
+      transform: scale(1.04);
+      border-color: rgba(255, 80, 80, 0.9);
+      background: rgba(239, 68, 68, 0.14);
+      box-shadow:
+        0 0 28px rgba(239, 68, 68, 0.85),
+        0 0 60px rgba(239, 68, 68, 0.45),
+        inset 0 0 18px rgba(255, 100, 100, 0.35);
+    }
+
+    /* Botão Blue Team - SOC Analyst (direita) */
+    .hotspot-blue {
+      left: 65.1%;
+      top: 50.8%;
+      width: 23.2%;
+      height: 10.8%;
+    }
+
+    .hotspot-blue:hover {
+      transform: scale(1.04);
+      border-color: rgba(96, 165, 250, 0.95);
+      background: rgba(59, 130, 246, 0.14);
+      box-shadow:
+        0 0 28px rgba(59, 130, 246, 0.85),
+        0 0 60px rgba(59, 130, 246, 0.45),
+        inset 0 0 18px rgba(120, 180, 255, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <main class="splash-stage" aria-label="The Cyber Purple Chess Splash Screen">
+    <a
+      href="blockchain_api.html?role=red"
+      class="hotspot hotspot-red"
+      title="Start as Red Team - Pentest"
+      aria-label="Red Team - Pentest"
+    ></a>
+
+    <a
+      href="blockchain_api.html?role=blue"
+      class="hotspot hotspot-blue"
+      title="Start as Blue Team - SOC Analyst"
+      aria-label="Blue Team - SOC Analyst"
+    ></a>
+  </main>
+</body>
+</html>
