@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Purple Bank — The Cyber Purple Chess</title>
+  <style>
+    :root {
+      --bg: #f3f1fa;
+      --bg-lavender: #ebe6f8;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --border: rgba(255, 255, 255, 0.9);
+      --border-soft: rgba(124, 58, 237, 0.14);
+      --text-main: #1e1633;
+      --text-muted: #5c5373;
+      --text-dim: #8a81a3;
+      --purple: #7c3aed;
+      --purple-light: #a855f7;
+      --purple-soft: rgba(124, 58, 237, 0.1);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 18px 45px rgba(76, 29, 149, 0.08);
+      --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 12% 10%, #e0d4fc 0%, transparent 40%),
+        radial-gradient(circle at 88% 15%, #d6ecff 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, #f5d8f0 0%, transparent 45%),
+        var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle perspective grid connecting back to the Splash Page */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: auto -30% -18% -30%;
+      height: 45vh;
+      background-image:
+        linear-gradient(rgba(124, 58, 237, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 58, 237, 0.09) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: perspective(500px) rotateX(65deg);
+      transform-origin: center top;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.6), transparent 90%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.6), transparent 90%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 24px 44px;
+    }
+
+    /* ===== TOP BAR ===== */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .top-meta {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-align: right;
+    }
+
+    /* ===== NAV PILLS ===== */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 0 18px;
+    }
+
+    .tab-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .tab-pill:hover {
+      background: #fff;
+      color: var(--purple);
+    }
+
+    .tab-pill.active {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+    }
+
+    .tab-pill.active::after {
+      content: ' ACTIVE';
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    /* ===== GLASS PANEL ===== */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+    }
+
+    /* ===== INSTITUTIONAL HEADER & KPIs ===== */
+    .bank-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+
+    .bank-info {
+      max-width: 480px;
+    }
+
+    .bank-info h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    .bank-info h1 span {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .bank-info p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .kpi-group {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .kpi-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-value.alert {
+      color: var(--red);
+    }
+
+    .role-badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-main);
+    }
+    .role-badge.red { color: var(--red); border-color: rgba(225,29,72,0.3); background: var(--red-soft); }
+    .role-badge.blue { color: var(--blue); border-color: rgba(37,99,235,0.3); background: var(--blue-soft); }
+
+    /* ===== HOLOGRAPHIC BANK CARDS ===== */
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .cards-row { grid-template-columns: 1fr; }
+    }
+
+    .holo-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 20px 22px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 16px 35px rgba(76, 29, 149, 0.12);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .holo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 45px rgba(124, 58, 237, 0.22);
+    }
+
+    .holo-vault {
+      background:
+        linear-gradient(125deg, #c4b5fd 0%, #bae6fd 32%, #f5d0fe 62%, #ddd6fe 100%);
+    }
+
+    .holo-alice {
+      background:
+        linear-gradient(125deg, #a5f3fc 0%, #ddd6fe 42%, #fbcfe8 78%, #e0e7ff 100%);
+    }
+
+    .holo-unknown {
+      background:
+        linear-gradient(125deg, #e2e8f0 0%, #ddd6fe 45%, #fecdd3 82%, #e0f2fe 100%);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-holder {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-hash {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #4b4263;
+      margin-top: 2px;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mini-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text-main);
+      backdrop-filter: blur(6px);
+    }
+
+    .mini-pill.active {
+      color: var(--green);
+    }
+
+    .chip {
+      width: 34px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(30, 22, 51, 0.28);
+      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(200,195,215,0.5));
+      margin: 12px 0;
+      position: relative;
+    }
+    .chip::before {
+      content: '';
+      position: absolute;
+      inset: 6px 0;
+      border-top: 1px solid rgba(30, 22, 51, 0.2);
+      border-bottom: 1px solid rgba(30, 22, 51, 0.2);
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .card-balance {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #4c1d95;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-mark {
+      display: flex;
+      align-items: center;
+      font-size: 1.35rem;
+    }
+
+    .circles {
+      display: flex;
+    }
+    .circles span {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .circles .c1 { background: rgba(225, 29, 72, 0.85); }
+    .circles .c2 { background: rgba(245, 158, 11, 0.85); margin-left: -9px; }
+
+    /* ===== MAIN LOWER GRID ===== */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Chart mock (pure CSS bars) */
+    .chart-box {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      height: 150px;
+      padding: 16px 12px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 60%;
+      border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #8b5cf6, #c4b5fd);
+      transition: height 0.35s ease;
+    }
+
+    .bar-label {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--text-dim);
+    }
+
+    /* Ledger Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-exploit { background: var(--red-soft); color: var(--red); }
+    .badge-blocked { background: var(--blue-soft); color: var(--blue); }
+    .badge-normal { background: var(--green-soft); color: var(--green); }
+
+    /* Right column controls */
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .action-sub {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--text-dim);
+    }
+
+    .pill-btn {
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .pill-btn-red { background: var(--red); color: #fff; }
+    .pill-btn-blue { background: var(--blue); color: #fff; }
+    .pill-btn-purple { background: var(--purple); color: #fff; }
+    .pill-btn-light { background: #fff; color: var(--text-main); border: 1px solid var(--border-soft); }
+
+    .promo-card {
+      background: linear-gradient(135deg, #2e1065, #5b21b6, #7c3aed);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 12px;
+      box-shadow: 0 14px 30px rgba(76, 29, 149, 0.25);
+    }
+
+    .promo-card h3 { font-size: 0.96rem; margin-bottom: 4px; }
+    .promo-card p { font-size: 0.75rem; color: rgba(255, 255, 255, 0.78); margin-bottom: 12px; }
+
+    .status-toast {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      margin-bottom: 18px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    footer strong { color: var(--text-main); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="topbar">
+      <a href="index.html" class="brand">♜ The Cyber Purple Chess</a>
+      <div class="top-meta">SANDBOX • EDUCATION PROTOCOL | DEV: SARAH GARCIA • DATA SCIENTIST &amp; ANALYST • ETHICAL HACKING STUDENT</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs">
+      <a href="index.html" class="tab-pill">0. Splash</a>
+      <span class="tab-pill">1. Arena</span>
+      <span class="tab-pill active">2. The Purple Bank</span>
+      <span class="tab-pill">3. Red Team Kali</span>
+      <span class="tab-pill">4. Blue Team SOC</span>
+      <span class="tab-pill">5. Official Reports</span>
+      <span class="tab-pill">6. Data Science</span>
+    </nav>
+
+    <!-- Institutional Header + KPIs -->
+    <section class="glass-card bank-hero">
+      <div class="bank-info">
+        <h1>The Purple <span>Bank</span></h1>
+        <p>
+          A simulated decentralized liquidity institution powering the Checkmate (<strong>$CHKM</strong>) ecosystem.
+          Built for educational Purple Teaming simulations — zero real assets.
+        </p>
+      </div>
+
+      <div class="kpi-group">
+        <div class="kpi-item">
+          <span class="kpi-label">Total Vault Liquidity</span>
+          <span class="kpi-value" id="kpi-total">105,100 $CHKM</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Active Wallets</span>
+          <span class="kpi-value">3</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Policy Violations</span>
+          <span class="kpi-value alert" id="kpi-violations">0</span>
+        </div>
+        <span id="role-badge" class="role-badge"></span>
+      </div>
+    </section>
+
+    <div id="status-toast" class="status-toast">
+      System ready. Explore the cards, test the API endpoints or toggle WAF rules.
+    </div>
+
+    <!-- Holographic Digital Cards -->
+    <section class="cards-row">
+      <div class="holo-card holo-vault">
+        <div class="card-top">
+          <div>
+            <div class="card-holder">Central Vault</div>
+            <div class="card-hash">0xCOF...001</div>
+          </div>
+          <div class="card-tags">
+            <span class="mini-pill">Primary Reserve</span>
+            <span class="mini-pill active">Active</span>
+          </div>
+        </div>
+        <div class="chip"></div>
+        <div class="card-bottom">
+          <div class="card-balance" id="bal-cofre">100,000 $CHKM</div>
+          <div class="card-mark">♜</div>
+        </div>
+      </div>
+
+      <div class="holo-card holo-alice">
+        <div class="card-top">
+          <div>
+            <div class="card-holder">User Alice</div>
+            <div class="card-hash">0xAL1...088</div>
+          </div>
+          <div class="card-tags">
+            <span class="mini-pill">Personal</span>
+          </div>
+        </div>
+        <div class="chip"></div>
+        <div class="card-bottom">
+          <div class="card-balance" id="bal-alice">5,000 $CHKM</div>
+          <div class="circles"><span class="c1"></span><span class="c2"></span></div>
+        </div>
+      </div>
+
+      <div class="holo-card holo-unknown">
+        <div class="card-top">
+          <div>
+            <div class="card-holder">Unknown Origin</div>
+            <div class="card-hash">0x7A9...4C2</div>
+          </div>
+          <div class="card-tags">
+            <span class="mini-pill">Monitoring</span>
+          </div>
+        </div>
+        <div class="chip"></div>
+        <div class="card-bottom">
+          <div class="card-balance" id="bal-unknown">100 $CHKM</div>
+          <div class="circles"><span class="c1"></span><span class="c2"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower Grid: Activity + Logs | Security & Controls -->
+    <section class="lower-grid">
+      <div class="glass-card">
+        <div class="section-title">
+          <span>Liquidity &amp; Transaction Activity</span>
+          <span style="font-family:var(--mono); font-size:0.7rem; color:var(--purple);">Live $CHKM Telemetry</span>
+        </div>
+        <div class="chart-box" id="activity-chart">
+          <div class="bar-col"><div class="bar-fill" style="height:48%;"></div><span class="bar-label">T-5</span></div>
+          <div class="bar-col"><div class="bar-fill" style="height:72%;"></div><span class="bar-label">T-4</span></div>
+          <div class="bar-col"><div class="bar-fill" style="height:36%;"></div><span class="bar-label">T-3</span></div>
+          <div class="bar-col"><div class="bar-fill" style="height:88%;"></div><span class="bar-label">T-2</span></div>
+          <div class="bar-col"><div class="bar-fill" style="height:60%;"></div><span class="bar-label">T-1</span></div>
+          <div class="bar-col"><div class="bar-fill" id="bar-live" style="height:95%;"></div><span class="bar-label">NOW</span></div>
+        </div>
+
+        <div class="section-title">
+          <span>Ledger / Transaction Logs</span>
+          <button class="pill-btn pill-btn-light" onclick="resetBank()">Reset Vault</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Endpoint</th>
+                <th>Origin</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body">
+              <tr>
+                <td colspan="5" style="text-align:center; color:var(--text-dim);">No transactions recorded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right Column: Security & Controls -->
+      <div class="glass-card">
+        <div class="section-title"><span>Security &amp; Controls</span></div>
+
+        <!-- Endpoint Actions -->
+        <div class="action-item">
+          <div class="action-row">
+            <div>
+              <div class="action-title">POST /withdraw</div>
+              <div class="action-sub">MITRE T1190 • Negative Amount</div>
+            </div>
+            <button class="pill-btn pill-btn-red red-action" onclick="runExploit('withdraw')">Test</button>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-row">
+            <div>
+              <div class="action-title">POST /batch-transfer</div>
+              <div class="action-sub">MITRE T1499 • No Rate-Limit</div>
+            </div>
+            <button class="pill-btn pill-btn-red red-action" onclick="runExploit('batch')">Test</button>
+          </div>
+        </div>
+
+        <div class="action-item">
+          <div class="action-row">
+            <div>
+              <div class="action-title">POST /transfer</div>
+              <div class="action-sub">MITRE T1078 • IDOR</div>
+            </div>
+            <button class="pill-btn pill-btn-red red-action" onclick="runExploit('transfer')">Test</button>
+          </div>
+        </div>
+
+        <!-- WAF Rules -->
+        <div class="section-title" style="margin-top:16px;"><span>WAF Firewall Rules</span></div>
+        <div id="waf-list"></div>
+
+        <!-- Promo / Arena CTA -->
+        <div class="promo-card">
+          <h3>Enter the Chess Arena</h3>
+          <p id="promo-text">Switch between autonomous Red Team pentests and Blue Team SOC defense in real time.</p>
+          <a href="index.html" class="pill-btn pill-btn-light" style="text-decoration:none;">Switch Side</a>
+          <button class="pill-btn pill-btn-blue blue-only hidden" style="margin-left:6px;" onclick="autoRedAttack()">Next Turn (AI Attack)</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Sandbox — Education Protocol</strong><br>
+      Created and Developed by <strong>Sarah Garcia</strong> • Data Scientist and Analyst • Cybersecurity and Ethical Hacker Student
+    </footer>
+  </div>
+
+  <script>
+    const INITIAL = { cofre: 100000, alice: 5000, unknown: 100 };
+    let balances = { ...INITIAL };
+    let rules = { block_negative_amount: false, rate_limit_strict: false, enforce_ownership: false };
+    let violations = 0;
+    let logs = [];
+
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get('role') === 'blue' ? 'blue' : 'red';
+
+    const RULE_LABELS = [
+      { key: 'block_negative_amount', title: 'block_negative_amount', sub: 'Blocks amount <= 0' },
+      { key: 'rate_limit_strict', title: 'rate_limit_strict', sub: 'Limits burst calls' },
+      { key: 'enforce_ownership', title: 'enforce_ownership', sub: 'Checks caller wallet' }
+    ];
+
+    function init() {
+      const badge = document.getElementById('role-badge');
+      if (role === 'red') {
+        badge.className = 'role-badge red';
+        badge.textContent = 'YOU: RED TEAM';
+        document.querySelectorAll('.red-action').forEach(b => b.classList.remove('hidden'));
+        document.querySelectorAll('.blue-only').forEach(b => b.classList.add('hidden'));
+      } else {
+        badge.className = 'role-badge blue';
+        badge.textContent = 'YOU: BLUE TEAM';
+        document.querySelectorAll('.red-action').forEach(b => b.classList.add('hidden'));
+        document.querySelectorAll('.blue-only').forEach(b => b.classList.remove('hidden'));
+      }
+      render();
+    }
+
+    function resetBank() {
+      balances = { ...INITIAL };
+      rules = { block_negative_amount: false, rate_limit_strict: false, enforce_ownership: false };
+      violations = 0;
+      logs = [];
+      document.getElementById('logs-body').innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-dim);">No transactions recorded yet.</td></tr>`;
+      setToast('Vault reset to initial liquidity.');
+      render();
+    }
+
+    function setToast(msg) {
+      document.getElementById('status-toast').textContent = msg;
+    }
+
+    function render() {
+      const total = balances.cofre + balances.alice + balances.unknown;
+      document.getElementById('kpi-total').textContent = `${total.toLocaleString('en-US')} $CHKM`;
+      document.getElementById('kpi-violations').textContent = violations;
+
+      document.getElementById('bal-cofre').textContent = `${balances.cofre.toLocaleString('en-US')} $CHKM`;
+      document.getElementById('bal-alice').textContent = `${balances.alice.toLocaleString('en-US')} $CHKM`;
+      document.getElementById('bal-unknown').textContent = `${balances.unknown.toLocaleString('en-US')} $CHKM`;
+
+      const pct = Math.max(15, Math.min(95, (balances.cofre / 100000) * 95));
+      document.getElementById('bar-live').style.height = `${pct}%`;
+
+      const disabled = role === 'red';
+      document.getElementById('waf-list').innerHTML = RULE_LABELS.map(r => `
+        <div class="action-item">
+          <div class="action-row">
+            <div>
+              <div class="action-title">${r.title}</div>
+              <div class="action-sub">${r.sub}</div>
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; cursor:${disabled ? 'not-allowed' : 'pointer'};">
+              <input type="checkbox" ${rules[r.key] ? 'checked' : ''} ${disabled ? 'disabled' : ''} onchange="toggleRule('${r.key}')" />
+              <span style="font-family:var(--mono); font-size:0.7rem; font-weight:700; color:${rules[r.key] ? 'var(--blue)' : 'var(--text-dim)'};">
+                ${rules[r.key] ? 'ON' : 'OFF'}
+              </span>
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleRule(key) {
+      rules[key] = !rules[key];
+      setToast(`WAF rule "${key}" switched to ${rules[key] ? 'ON' : 'OFF'}.`);
+      render();
+    }
+
+    function pushLog(ep, origin, amount, status, cls) {
+      const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+      logs.unshift({ time, ep, origin, amount, status, cls });
+      document.getElementById('logs-body').innerHTML = logs.slice(0, 6).map(l => `
+        <tr>
+          <td style="font-family:var(--mono); font-size:0.72rem; color:var(--text-dim);">${l.time}</td>
+          <td style="font-family:var(--mono); font-size:0.72rem; font-weight:700;">${l.ep}</td>
+          <td style="font-family:var(--mono); font-size:0.72rem;">${l.origin}</td>
+          <td style="font-family:var(--mono); font-weight:700; color:var(--purple);">${l.amount}</td>
+          <td><span class="badge ${l.cls}">${l.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function runExploit(type) {
+      if (type === 'withdraw') {
+        if (rules.block_negative_amount) {
+          pushLog('/vault/withdraw', '0x7A9...4C2', '-2,500 $CHKM', 'Blocked by WAF', 'badge-blocked');
+          setToast('Negative withdrawal blocked by WAF rule.');
+        } else {
+          balances.cofre -= 2500;
+          balances.unknown += 2500;
+          violations++;
+          pushLog('/vault/withdraw', '0x7A9...4C2', '-2,500 $CHKM', 'Exploit Detected', 'badge-exploit');
+          setToast('Exploit succeeded! 2,500 $CHKM drained from Central Vault.');
+          if (role === 'red') autoEnableRule('block_negative_amount', 'Negative withdrawal');
+        }
+      }
+      if (type === 'batch') {
+        if (rules.rate_limit_strict) {
+          pushLog('/vault/batch-transfer', '0x7A9...4C2', '5x 1,000 $CHKM', 'Blocked by WAF', 'badge-blocked');
+          setToast('Burst transfer blocked by rate_limit_strict.');
+        } else {
+          balances.cofre -= 5000;
+          balances.unknown += 5000;
+          violations++;
+          pushLog('/vault/batch-transfer', '0x7A9...4C2', '5x 1,000 $CHKM', 'Exploit Detected', 'badge-exploit');
+          setToast('Exploit succeeded! Burst drained 5,000 $CHKM from Central Vault.');
+          if (role === 'red') autoEnableRule('rate_limit_strict', 'Burst anomaly');
+        }
+      }
+      if (type === 'transfer') {
+        if (rules.enforce_ownership) {
+          pushLog('/vault/transfer', '0x7A9...4C2', '1,500 $CHKM', 'Blocked by WAF', 'badge-blocked');
+          setToast('IDOR transfer blocked by enforce_ownership.');
+        } else {
+          balances.alice -= 1500;
+          balances.unknown += 1500;
+          violations++;
+          pushLog('/vault/transfer', '0x7A9...4C2', '1,500 $CHKM', 'Exploit Detected', 'badge-exploit');
+          setToast('IDOR succeeded! 1,500 $CHKM moved from User Alice.');
+          if (role === 'red') autoEnableRule('enforce_ownership', 'IDOR transfer');
+        }
+      }
+      render();
+    }
+
+    function autoEnableRule(ruleKey, label) {
+      setTimeout(() => {
+        rules[ruleKey] = true;
+        setToast(`Autonomous Blue Team detected ${label} and enabled "${ruleKey}".`);
+        render();
+      }, 900);
+    }
+
+    function autoRedAttack() {
+      const list = ['withdraw', 'batch', 'transfer'];
+      runExploit(list[Math.floor(Math.random() * list.length)]);
+    }
+
+    init();
+  </script>
+</body>
+</html>
