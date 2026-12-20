@@ -8,18 +8,41 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: #0f0a1d;
+      /* Degradê contínuo que capta os tons das bordas laterais da arte */
+      background:
+        radial-gradient(circle at 20% 50%, rgba(45, 22, 72, 0.55) 0%, transparent 55%),
+        radial-gradient(circle at 80% 50%, rgba(28, 22, 68, 0.55) 0%, transparent 55%),
+        linear-gradient(90deg, #0b0618 0%, #160c2e 22%, #140b29 50%, #120c2c 78%, #0a0616 100%);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      position: relative;
     }
 
-    /* Container que mantém a proporção exata 16:9 da sua imagem */
+    /* Camada opcional de luz ambiente que reage ao hover */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.35s ease;
+    }
+
+    body:has(.team-zone-red:hover) .ambient-glow {
+      background: radial-gradient(circle at 25% 55%, rgba(239, 68, 68, 0.16), transparent 55%);
+    }
+
+    body:has(.team-zone-blue:hover) .ambient-glow {
+      background: radial-gradient(circle at 75% 55%, rgba(59, 130, 246, 0.16), transparent 55%);
+    }
+
+    /* Stage 16:9 centralizado com fusão suave nas laterais */
     .splash-stage {
       position: relative;
+      z-index: 1;
       width: 100vw;
       max-width: 1920px;
       aspect-ratio: 16 / 9;
@@ -27,69 +50,121 @@
       background: url('assets/splash.jpg') center center / contain no-repeat;
     }
 
-    /* Hotspots clicáveis posicionados sobre os botões da imagem */
-    .hotspot {
+    /* Máscara nas bordas laterais para a imagem derreter no degradê do fundo */
+    .splash-stage::before {
+      content: '';
       position: absolute;
-      display: block;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-      border: 2px solid transparent;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, #0b0618 0%, transparent 10%, transparent 90%, #0a0616 100%),
+        linear-gradient(180deg, #0d071c 0%, transparent 6%, transparent 94%, #0b0618 100%);
+    }
+
+    /* ===== ZONAS DOS BOTÕES (MESMA POSIÇÃO DO CÓDIGO ANTIGO) ===== */
+    .team-zone {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-decoration: none;
+      z-index: 2;
     }
 
-    /* Botão Red Team - Pentest (esquerda) */
-    .hotspot-red {
+    /* Esquerda: Red Team */
+    .team-zone-red {
       left: 13.6%;
-      top: 52.2%;
+      top: 46.5%;
       width: 22.8%;
-      height: 10.6%;
     }
 
-    .hotspot-red:hover {
-      transform: scale(1.04);
-      border-color: rgba(255, 80, 80, 0.9);
-      background: rgba(239, 68, 68, 0.14);
-      box-shadow:
-        0 0 28px rgba(239, 68, 68, 0.85),
-        0 0 60px rgba(239, 68, 68, 0.45),
-        inset 0 0 18px rgba(255, 100, 100, 0.35);
-    }
-
-    /* Botão Blue Team - SOC Analyst (direita) */
-    .hotspot-blue {
+    /* Direita: Blue Team */
+    .team-zone-blue {
       left: 65.1%;
-      top: 50.8%;
+      top: 45.2%;
       width: 23.2%;
-      height: 10.8%;
     }
 
-    .hotspot-blue:hover {
-      transform: scale(1.04);
-      border-color: rgba(96, 165, 250, 0.95);
-      background: rgba(59, 130, 246, 0.14);
+    .team-desc {
+      font-size: clamp(0.62rem, 0.95vw, 0.88rem);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      margin-bottom: 10px;
+      text-align: center;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .team-btn {
+      width: 100%;
+      padding: clamp(8px, 1.3vw, 18px) 16px;
+      border-radius: 999px;
+      font-size: clamp(0.78rem, 1.45vw, 1.35rem);
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    /* Estilo Botão Red Team - Pentest */
+    .btn-red {
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.92), rgba(110, 10, 10, 0.95));
+      border: 2px solid #ef4444;
       box-shadow:
-        0 0 28px rgba(59, 130, 246, 0.85),
-        0 0 60px rgba(59, 130, 246, 0.45),
-        inset 0 0 18px rgba(120, 180, 255, 0.35);
+        0 8px 24px rgba(0, 0, 0, 0.45),
+        0 0 18px rgba(239, 68, 68, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .team-zone-red:hover .btn-red {
+      transform: scale(1.05);
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      border-color: #ff7a7a;
+      box-shadow:
+        0 0 32px rgba(239, 68, 68, 0.85),
+        0 0 65px rgba(239, 68, 68, 0.45),
+        inset 0 0 18px rgba(255, 130, 130, 0.35);
+    }
+
+    /* Estilo Botão Blue Team - SOC Analyst */
+    .btn-blue {
+      background: linear-gradient(180deg, rgba(29, 108, 226, 0.92), rgba(15, 58, 138, 0.95));
+      border: 2px solid #38bdf8;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.45),
+        0 0 18px rgba(59, 130, 246, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .team-zone-blue:hover .btn-blue {
+      transform: scale(1.05);
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      border-color: #7dd3fc;
+      box-shadow:
+        0 0 32px rgba(59, 130, 246, 0.85),
+        0 0 65px rgba(59, 130, 246, 0.45),
+        inset 0 0 18px rgba(125, 211, 252, 0.35);
     }
   </style>
 </head>
 <body>
-  <main class="splash-stage" aria-label="The Cyber Purple Chess Splash Screen">
-    <a
-      href="blockchain_api.html?role=red"
-      class="hotspot hotspot-red"
-      title="Start as Red Team - Pentest"
-      aria-label="Red Team - Pentest"
-    ></a>
+  <div class="ambient-glow"></div>
 
-    <a
-      href="blockchain_api.html?role=blue"
-      class="hotspot hotspot-blue"
-      title="Start as Blue Team - SOC Analyst"
-      aria-label="Blue Team - SOC Analyst"
-    ></a>
+  <main class="splash-stage" aria-label="The Cyber Purple Chess Splash Screen">
+    <!-- Red Team -->
+    <a href="blockchain_api.html?role=red" class="team-zone team-zone-red" title="Start as Red Team - Pentest">
+      <div class="team-desc">Attack the API • Exploit Vulnerabilities</div>
+      <div class="team-btn btn-red">Red Team - Pentest</div>
+    </a>
+
+    <!-- Blue Team -->
+    <a href="blockchain_api.html?role=blue" class="team-zone team-zone-blue" title="Start as Blue Team - SOC Analyst">
+      <div class="team-desc">Defend the Vault • Monitor Logs</div>
+      <div class="team-btn btn-blue">Blue Team - SOC Analyst</div>
+    </a>
   </main>
 </body>
 </html>
